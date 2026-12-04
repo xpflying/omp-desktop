@@ -39,6 +39,7 @@
     "accent": "#8AF0C8",
     "projectAppearance": {},
     "monoChat": false,
+    "chatStyle": "stream",
     "showContext": true,
     "showRadar": true,
     "showSubagents": true,
