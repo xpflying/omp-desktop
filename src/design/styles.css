@@ -178,6 +178,92 @@
   color-scheme: light;
 }
 
+
+/* ── Ivory (light) — warm ivory, orange accent ──────────────────────── */
+.theme-ivory {
+  --bg-app: #F5F4ED;
+  --bg-window: #FAF9F5;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F5F4ED;
+  --bg-input: #FFFFFF;
+  --bg-hover: #F0EEE6;
+  --bg-active: #E8E6DC;
+  --line: #E8E6DC;
+  --line-soft: #F0EEE6;
+  --line-bright: #D6D3C8;
+  --fg: #141413;
+  --fg-2: #3D3D3A;
+  --fg-3: #73726C;
+  --fg-4: #9C9A92;
+  --fg-5: #C2C0B6;
+  --accent: #D97757;
+  --accent-deep: #B85C3E;
+  --accent-soft: rgba(217, 119, 87, 0.12);
+  --accent-glow: rgba(217, 119, 87, 0.40);
+  --magenta: #B8508A;
+  --cyan: #2E7D8C;
+  --amber: #C2861F;
+  --lilac: #7458C8;
+  --rose: #C2524A;
+  --lime: #5F8A2A;
+  --syntax-comment: #9C9A92;
+  --syntax-key: #7458C8;
+  --syntax-str: #5F8A2A;
+  --syntax-num: #C2861F;
+  --syntax-fn: #2E7D8C;
+  --syntax-tag: #B8508A;
+  --diff-add-bg: rgba(95, 138, 42, 0.10);
+  --diff-add-fg: #3F6B1A;
+  --diff-rm-bg: rgba(194, 82, 74, 0.08);
+  --diff-rm-fg: #A8413A;
+  --grain-opacity: 0;
+  --shadow-pop: 0 8px 24px -8px rgba(20, 20, 19, 0.18), 0 0 0 1px rgba(20, 20, 19, 0.04);
+  --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.06);
+  --shadow-window: 0 30px 90px -20px rgba(20, 20, 19, 0.25), 0 8px 24px -8px rgba(20, 20, 19, 0.12);
+  color-scheme: light;
+}
+
+/* ── Charcoal (dark) — warm charcoal, orange accent ─────────────────── */
+.theme-charcoal {
+  --bg-app: #1F1E1D;
+  --bg-window: #262624;
+  --bg-surface: #30302E;
+  --bg-elevated: #2B2A28;
+  --bg-input: #30302E;
+  --bg-hover: #353532;
+  --bg-active: #3D3D3A;
+  --line: #3A3936;
+  --line-soft: #2F2E2C;
+  --line-bright: #4A4945;
+  --fg: #FAF9F5;
+  --fg-2: #D9D7CF;
+  --fg-3: #A6A49B;
+  --fg-4: #7C7A73;
+  --fg-5: #5A5954;
+  --accent: #D97757;
+  --accent-deep: #B85C3E;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --accent-glow: rgba(217, 119, 87, 0.45);
+  --magenta: #E08AB8;
+  --cyan: #7CC4D1;
+  --amber: #E5B567;
+  --lilac: #B4A1F0;
+  --rose: #E8877F;
+  --lime: #A8C97A;
+  --syntax-comment: #7C7A73;
+  --syntax-key: #B4A1F0;
+  --syntax-str: #A8C97A;
+  --syntax-num: #E5B567;
+  --syntax-fn: #7CC4D1;
+  --syntax-tag: #E08AB8;
+  --diff-add-bg: rgba(168, 201, 122, 0.10);
+  --diff-add-fg: #A8C97A;
+  --diff-rm-bg: rgba(232, 135, 127, 0.09);
+  --diff-rm-fg: #E8877F;
+  --grain-opacity: 0;
+  color-scheme: dark;
+}
+
 /* ── Density ──────────────────────────────────────────────────────────── */
 .density-cozy {
   --d-row: 32px;
@@ -425,6 +511,13 @@ input, textarea { font: inherit; color: inherit; background: transparent; border
 }
 .theme-phosphor .btn.primary { color: #001000; }
 .theme-daylight .btn.primary { color: #FAF7EF; }
+
+/* Ivory / Charcoal: flat background (no aurora wash), a slightly deeper
+   sidebar, and white text on the orange primary button. */
+.theme-ivory .app-backdrop, .theme-charcoal .app-backdrop { background: var(--bg-app); }
+.theme-ivory .project-sidebar, .theme-charcoal .project-sidebar { background: var(--bg-app); }
+.theme-ivory .btn.primary, .theme-charcoal .btn.primary { color: #FFFFFF; }
+
 .btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #06241B; }
 .btn.outlined { border-color: var(--line); }
 .btn.outlined:hover { border-color: var(--line-bright); }

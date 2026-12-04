@@ -1,0 +1,68 @@
+# Fork build: macOS (Apple Silicon) only, no updater signing key needed.
+#
+# Trigger: push a tag like `fork-v0.16.0-1`, or run it by hand
+#   gh workflow run build-macos.yml --ref <branch> -f tag=fork-v0.16.0-1
+# Result: a published GitHub Release with the .dmg and .app.tar.gz.
+# The bundle is signed ad hoc (bundle.macOS.signingIdentity "-").
+
+name: Build macOS (fork)
+
+concurrency:
+  group: build-macos-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags:
+      - 'fork-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create (e.g. fork-v0.16.0-1)'
+        required: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Cache Rust build artefacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: fork-macos-arm64
+
+      - name: npm ci
+        run: npm ci
+
+      - name: JS tests
+        run: npm test
+
+      - name: Build and publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ env.TAG }}
+          releaseName: 'omp-desktop ${{ env.TAG }} (fork)'
+          releaseBody: 'Fork build of omp-desktop with the `ivory` and `charcoal` themes and a stream message layout. macOS Apple Silicon, ad-hoc signed.'
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: false
+          args: --target aarch64-apple-darwin --config src-tauri/tauri.dist.conf.json
