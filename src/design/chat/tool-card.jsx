@@ -193,6 +193,14 @@ function TaskPanel({ subagents, onInspect }) {
 // `collapsed`: true/false when the body has a toggle, undefined when it is
 // too short to collapse (app/chat-collapse.js). Collapsed, the body keeps a
 // few lines in view: bash its last ones, everything else its first.
+// A todo call reads as what it did; a title that only repeats the tool's
+// name ("Todo todo") is dropped.
+function _TC_title(msg, meta) {
+  if (msg.tool === "todo") return OMP_TR("Updated the plan");
+  const title = String(msg.title ?? "");
+  return title.trim().toLowerCase() === String(meta.label ?? "").trim().toLowerCase() ? "" : title;
+}
+
 function ToolCard({ msg, idx, highlighted, onInspectSubagent, onOpenFile, onPreviewFile, projectRoot, collapsed, onToggleCollapse }) {
   window.OMP_I18N.useLocale();
   const meta    = _TC_TOOL_META[msg.tool] || { color: "var(--fg-3)", icon: "circle", label: msg.tool };
@@ -211,7 +219,7 @@ function ToolCard({ msg, idx, highlighted, onInspectSubagent, onOpenFile, onPrev
           <span className="tool-tag" style={{ color: meta.color, background: `color-mix(in oklab, ${meta.color} 14%, transparent)`, borderColor: `color-mix(in oklab, ${meta.color} 30%, var(--line))` }}>
             {meta.label}
           </span>
-          <span className="tool-title selectable">{msg.title}</span>
+          <span className="tool-title selectable">{_TC_title(msg, meta)}</span>
           <div className="tool-card-spacer" />
           {running ? (
             <span className="chip accent" style={{ animation: "pulseDot 1.4s infinite" }}>

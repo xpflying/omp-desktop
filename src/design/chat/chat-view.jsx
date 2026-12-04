@@ -19,6 +19,25 @@ const _CV_PAD_STYLE = { "--collapse-lines": _CV_PREVIEW_LINES };
 // Created once at module load — React.memo returns a stable component type.
 const _CV_UserBubble_M      = React.memo(_CV_UserBubble);
 const _CV_ToolCard_M        = React.memo(_CV_ToolCard);
+
+/** The newest plan block of the conversation: one live task list, pinned
+ *  under the latest message instead of inside the reply that made it. A
+ *  replayed transcript (get_messages) carries no plan block, so the
+ *  session's todo state (the kanban columns) stands in for it. */
+function _CV_pinnedPlan(messages, kanban) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const b = messages[i].blocks?.find(x => x.type === "plan");
+    if (b) return b;
+  }
+  if (!kanban?.length) return null;
+  return {
+    type: "plan", title: "Plan",
+    phases: kanban.map(col => ({
+      id: col.id, label: col.title,
+      tasks: col.tasks.map(t => ({ id: t.id, text: t.text, status: t.status })),
+    })),
+  };
+}
 const _CV_AssistantBubble_M = React.memo(_CV_AssistantBubble);
 const _CV_AskBubble_M       = React.memo(_CV_AskBubble);
 
@@ -122,7 +141,7 @@ const JobRow = React.memo(function JobRow({ msg, idx, highlighted }) {
 // first lets new output move a view at the bottom, the second is the ask
 // editor's send chord. `olderHistory` (the snapshot's, #85), `transcriptMax`
 // and `onLoadOlderHistory` drive the compacted-history row at the top.
-function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, onAskAnswer, onAskDialogAnswer, onAskFormAnswer, onConfirmAsk, onCancelAsk, onGrantApproval, onStopRetry, hasProjectPath, onInspectSubagent, onOpenFile, onPreviewFile, projectRoot, foldModes, collapseAfter, collapseOverrides, onToggleCollapse, followOutput = true, submitKey = "enter", olderHistory, transcriptMax = 0, onLoadOlderHistory }) {
+function ChatView({ messages, kanban, planMode, annotations, onAnnotate, hoveredMsgIdx, onAskAnswer, onAskDialogAnswer, onAskFormAnswer, onConfirmAsk, onCancelAsk, onGrantApproval, onStopRetry, hasProjectPath, onInspectSubagent, onOpenFile, onPreviewFile, projectRoot, foldModes, collapseAfter, collapseOverrides, onToggleCollapse, followOutput = true, submitKey = "enter", olderHistory, transcriptMax = 0, onLoadOlderHistory }) {
   const scrollRef   = React.useRef(null);
   const pinnedRef   = React.useRef(true);   // assume start pinned to bottom
   const prevTopRef  = React.useRef(0);
@@ -218,6 +237,8 @@ function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, 
   // Compacted history to load (D8): while some exists and the cap has room.
   const showEarlier = window.OMP_OLDER_HISTORY.showRow(olderHistory, messages, transcriptMax);
 
+  const pinnedPlan = _CV_pinnedPlan(messages, kanban);
+  const _CV_InlinePlan = window.InlinePlan;
   return (
     <div className="chat-wrap">
       <div className="chat-scroll selectable" ref={scrollRef} onScroll={onScroll}>
@@ -248,6 +269,9 @@ function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, 
               onAnnotate={onAnnotate}
               thoughtCollapsed={collapsed[m._id]} onToggleCollapse={onToggleCollapse} />;
           })}
+          {pinnedPlan && (
+            <div className="row pinned-plan"><_CV_InlinePlan plan={pinnedPlan} /></div>
+          )}
           <div style={{ height: 24 }} />
         </div>
       </div>

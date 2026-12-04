@@ -167,6 +167,8 @@
   border-radius: 10px;
   overflow: hidden;
 }
+/* The plan pinned under the conversation (chat-view.jsx). */
+.pinned-plan > .inline-plan { flex: 1; min-width: 0; margin-top: 0; }
 .inline-plan-head {
   display: flex; align-items: center; gap: 8px;
   padding: 8px 12px;

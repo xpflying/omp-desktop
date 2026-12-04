@@ -769,6 +769,7 @@ window.OMP_I18N.add("zh", {
   "remove from recent": "从最近项目中移除",
   "run": "运行",
   "todo": "待办",
+  "Updated the plan": "更新了计划",
   "turn on": "开启",
   "writing patch…": "正在写入补丁…",
   "⎘ open ·": "⎘ 打开 ·",

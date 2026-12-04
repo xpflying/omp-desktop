@@ -113,9 +113,10 @@ check("auto collapses an old edit and an old failed call like any other card", (
   assert.deepEqual(C.collapseStates(msgs, { after: 2 }), { 1: true, 2: true, 3: false, 4: false });
 });
 
-check("folded thinking starts collapsed, even while the reply streams", () => {
+check("folded thinking stays open while the reply streams, then folds", () => {
   const msgs = [think(1), think(2, { streaming: true })];
-  assert.deepEqual(C.collapseStates(msgs, { thinking: "folded", after: 30 }), { 1: true, 2: true });
+  assert.deepEqual(C.collapseStates(msgs, { thinking: "folded", after: 30 }), { 1: true, 2: false });
+  assert.deepEqual(C.collapseStates([think(1), think(2)], { thinking: "folded", after: 30 }), { 1: true, 2: true });
 });
 
 check("each kind follows its own mode", () => {

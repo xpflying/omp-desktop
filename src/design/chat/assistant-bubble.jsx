@@ -4,6 +4,15 @@
 
 const { Icon: _ChatIcon, MarkdownContent: _ChatMd, AnnotablePlan: _ChatAP, CopyButton: _ChatCopy, CollapseToggle: _ChatCollapse } = window;
 
+// Reasoning summaries arrive as Markdown ("**Heading**\n\nbody"): show the
+// bold runs bold instead of with their asterisks.
+function _AB_thoughtText(text) {
+  return String(text).split(/(\*\*[^*\n]+\*\*)/).map((part, i) =>
+    /^\*\*[^*\n]+\*\*$/.test(part)
+      ? <strong key={i} style={{ fontStyle: "normal", color: "var(--fg-2)" }}>{part.slice(2, -2)}</strong>
+      : part);
+}
+
 function InlinePlan({ plan }) {
   return (
     <div className="inline-plan slide-in">
@@ -113,7 +122,7 @@ function AssistantBubble({ msg, idx, highlighted, annotable, annotations, onAnno
           <div className={`thought selectable${thoughtCollapsed ? " is-collapsed" : ""}`}>
             <div className="thought-text">
               <span className="mono" style={{ color: "var(--fg-4)" }}>// </span>
-              <span style={{ color: "var(--fg-3)", fontStyle: "italic" }}>{msg.thought}</span>
+              <span style={{ color: "var(--fg-3)", fontStyle: "italic" }}>{_AB_thoughtText(msg.thought)}</span>
             </div>
             {thoughtCollapsed !== undefined && (
               <_ChatCollapse collapsed={thoughtCollapsed} onToggle={() => onToggleCollapse(msg._id, thoughtCollapsed)} />
@@ -135,9 +144,8 @@ function AssistantBubble({ msg, idx, highlighted, annotable, annotations, onAnno
                 streaming={msg.streaming && i === msg.blocks.length - 1} />
             );
           }
-          if (b.type === "plan") {
-            return <InlinePlan key={i} plan={b} />;
-          }
+          // The plan is pinned under the whole conversation (chat-view.jsx).
+          if (b.type === "plan") return null;
           return null;
         })}
         {msg.failure && <_AB_Failure failure={msg.failure} />}

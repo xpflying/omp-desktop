@@ -1099,7 +1099,7 @@ function App() {
                 {noTab ? (
                   <EmptyWorkspace notes={workspaceNotes} screen={t.startScreen} paused={stab.active} />
                 ) : (<>
-                  <ChatView key={activeSessionId} messages={messages}
+                  <ChatView key={activeSessionId} messages={messages} kanban={kanban}
                     planMode={plan.mode}
                     annotations={plan.annotations}
                     onAnnotate={handleAnnotate}

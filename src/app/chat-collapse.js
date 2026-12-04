@@ -111,7 +111,9 @@
 
   // A tool card "folded" still shows: running output, an edit's diff (what
   // changed is the point of the card), a failed call (omp's `isError`).
-  const keepsOpen = m => m.kind === "tool" && (isLive(m) || m.tool === "edit" || !!m.isError);
+  // Thinking that is still streaming stays open too, so it reads live and
+  // folds once the reply settles.
+  const keepsOpen = m => isLive(m) || (m.kind === "tool" && (m.tool === "edit" || !!m.isError));
 
   // Whether a block with a toggle starts collapsed under `mode`; `aged`:
   // enough newer blocks follow it.

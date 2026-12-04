@@ -3068,7 +3068,7 @@
           msgs[idx]     = updated;
           state.messages = msgs;
           activeToolCards.delete(ev.toolCallId);
-          if (ev.toolName === "todo_write") {
+          if (ev.toolName === "todo_write" || ev.toolName === "todo") {
             const phases = ev.result?.details?.phases ?? ev.result?.phases ?? [];
             if (phases.length > 0) {
               state.kanban   = window.buildKanban(phases);
@@ -3161,12 +3161,13 @@
     }
   }
 
+  // One live task list: every todo update moves the plan
+  // under the newest assistant reply and refreshes it in place, instead of
+  // freezing the first version in the first reply that made one.
   function _injectInlinePlan(phases) {
     const idx = [...state.messages].reverse().findIndex(m => m.kind === "assistant");
     if (idx === -1) return;
     const realIdx = state.messages.length - 1 - idx;
-    const msg     = state.messages[realIdx];
-    if (msg.blocks?.some(b => b.type === "plan")) return;
     const planBlock = {
       type: "plan", title: "Plan",
       phases: phases.map(ph => ({
@@ -3177,8 +3178,14 @@
         })),
       })),
     };
-    const msgs    = [...state.messages];
-    msgs[realIdx] = { ...msg, blocks: [...(msg.blocks ?? []), planBlock] };
+    const msgs = state.messages.map((m, i) => {
+      const hasPlan = m.blocks?.some(b => b.type === "plan");
+      if (i === realIdx) {
+        const rest = (m.blocks ?? []).filter(b => b.type !== "plan");
+        return { ...m, blocks: [...rest, planBlock] };
+      }
+      return hasPlan ? { ...m, blocks: m.blocks.filter(b => b.type !== "plan") } : m;
+    });
     state.messages = msgs;
   }
 
