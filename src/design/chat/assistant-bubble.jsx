@@ -74,7 +74,7 @@ function _AB_thoughtSummary(text, streaming) {
   return (streaming ? lines[lines.length - 1] : lines[0]).replace(/^[-*•#>\s]+/, "").trim();
 }
 
-function InlinePlan({ plan, docked = false, onDismiss }) {
+function InlinePlan({ plan, docked = false, onOpenKanban, onDismiss }) {
   window.OMP_I18N.useLocale();
   const bodyRef = React.useRef(null);
   const allTasks = plan.phases.flatMap(p => p.tasks);
